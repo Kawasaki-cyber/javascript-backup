@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShoeStore | Premium Footwear Collection</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="/assets/css/client.css">
+  
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="top-bar">
+            <div class="top-bar-content">
+                <div>
+                    <a href="#"><i class="fas fa-map-marker-alt"></i> Store Locator</a>
+                    <a href="#"><i class="fas fa-truck"></i> Track Order</a>
+                    <a href="#"><i class="fas fa-question-circle"></i> Help Center</a>
+                </div> 
+            </div>
+        </div>
+        
+        <div class="main-header">
+            <a href="#" class="logo">
+                <i class="fas fa-shoe-prints"></i> Shoe<span>Store</span>
+            </a>
+            
+            <div class="search-cart">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search for shoes, brands, sport...">
+                </div>
+                
+                <div class="user-actions">
+                    <div class="user-icon">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    
+                    <div class="cart-icon" onclick="toggleCart()">
+                        <i class="fas fa-shopping-cart"></i>
+                        <div class="cart-count">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <nav class="main-nav">
+            <ul class="nav-links">
+                <li class="active"><a href="#"><i class="fas fa-home"></i> Home</a></li>
+                <li class="nav-link">
+                    <a href="#"><i class="fas fa-male"></i> Men <i class="fas fa-chevron-down"></i></a>
+                    <div class="sub-menu">
+                        <div>Running Shoes</div>
+                        <div>Casual Shoes</div>
+                        <div>Sports Shoes</div>
+                        <div>Formal Shoes</div>
+                        <div>Sneakers</div>
+                    </div>
+                </li>
+                <li class="nav-link">
+                    <a href="#"><i class="fas fa-female"></i> Women <i class="fas fa-chevron-down"></i></a>
+                    <div class="sub-menu">
+                        <div>Running Shoes</div>
+                        <div>Casual Shoes</div>
+                        <div>Heels & Pumps</div>
+                        <div>Sports Shoes</div>
+                        <div>Sneakers</div>
+                    </div>
+                </li>
+                <li class="nav-link">
+                    <a href="#"><i class="fas fa-child"></i> Kids <i class="fas fa-chevron-down"></i></a>
+                    <div class="sub-menu">
+                        <div>Running Shoes</div>
+                        <div>Casual Shoes</div>
+                        <div>School Shoes</div>
+                        <div>Sports Shoes</div>
+                    </div>
+                </li>
+                <li><a href="#"><i class="fas fa-tag"></i> Sale</a></li>
+                <li><a href="#"><i class="fas fa-fire"></i> New Arrivals</a></li>
+                <li><a href="#"><i class="fas fa-star"></i> Brands</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Step Into Comfort & Style</h1>
+            <p>Discover our latest collection of premium footwear for every occasion. From running to formal, we have the perfect pair for you.</p>
+            <button class="cta-button" onclick="scrollToProducts()">Shop Now <i class="fas fa-arrow-right"></i></button>
+        </div>
+    </section>
+
+    <section class="categories">
+        <h2 class="section-title">Shop By Category</h2>
+        <div class="categories-grid">
+            <div class="category-card" onclick="filterProducts('men')">
+                <div class="category-image">
+                    <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Men's Shoes">
+                </div>
+                <div class="category-info">
+                    <h3 class="category-name">Men's Collection</h3>
+                    <p class="category-count">120+ Products</p>
+                </div>
+            </div>
+            
+            <div class="category-card" onclick="filterProducts('women')">
+                <div class="category-image">
+                    <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Women's Shoes">
+                </div>
+                <div class="category-info">
+                    <h3 class="category-name">Women's Collection</h3>
+                    <p class="category-count">95+ Products</p>
+                </div>
+            </div>
+            
+            <div class="category-card" onclick="filterProducts('kids')">
+                <div class="category-image">
+                    <img src="https://images.unsplash.com/photo-1516475429286-465b8e0a5727?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Kids Shoes">
+                </div>
+                <div class="category-info">
+                    <h3 class="category-name">Kids Collection</h3>
+                    <p class="category-count">65+ Products</p>
+                </div>
+            </div>
+            
+            <div class="category-card" onclick="filterProducts('sports')">
+                <div class="category-image">
+                    <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Sports Shoes">
+                </div>
+                <div class="category-info">
+                    <h3 class="category-name">Sports Shoes</h3>
+                    <p class="category-count">80+ Products</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="featured-products" id="products">
+        <h2 class="section-title">Featured Products</h2>
+        
+        <div class="filter-section">
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterProducts('all')">All Products</button>
+                <button class="filter-btn" onclick="filterProducts('men')">Men</button>
+                <button class="filter-btn" onclick="filterProducts('women')">Women</button>
+                <button class="filter-btn" onclick="filterProducts('kids')">Kids</button>
+                <button class="filter-btn" onclick="filterProducts('sale')">On Sale</button>
+            </div>
+            
+            <div class="sort-options">
+                <span>Sort by:</span>
+                <select id="sortSelect" onchange="sortProducts()">
+                    <option value="featured">Featured</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="newest">Newest Arrivals</option>
+                    <option value="popular">Most Popular</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="products-grid" id="productsGrid">
+            <!-- Products will be dynamically loaded here -->
+        </div>
+    </section>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+    
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3><i class="fas fa-shopping-cart"></i> Your Cart</h3>
+            <button class="close-cart" onclick="toggleCart()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="cart-items" id="cartItems">
+            <!-- Cart items will be dynamically loaded here -->
+            <div class="cart-empty" id="emptyCartMessage">
+                <i class="fas fa-shopping-cart"></i>
+                <p>Your cart is empty</p>
+                <p>Add some products to get started!</p>
+            </div>
+        </div>
+        
+        <div class="cart-footer" id="cartFooter" style="display: none;">
+            <div class="cart-subtotal">
+                <span>Subtotal</span>
+                <span id="cartSubtotal">$0.00</span>
+            </div>
+            <div class="cart-subtotal">
+                <span>Shipping</span>
+                <span>Free</span>
+            </div>
+            <div class="cart-total">
+                <span>Total</span>
+                <span id="cartTotal">$0.00</span>
+            </div>
+            <button class="checkout-btn" onclick="checkout()">
+                Proceed to Checkout <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>ShoeStore</h3>
+                <p>Your one-stop destination for premium footwear. Quality, comfort, and style in every step.</p>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-pinterest-p"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <a href="#">Home</a>
+                <a href="#">Men's Collection</a>
+                <a href="#">Women's Collection</a>
+                <a href="#">Kids Collection</a>
+                <a href="#">New Arrivals</a>
+                <a href="#">Sale</a>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Customer Service</h3>
+                <a href="#">Contact Us</a>
+                <a href="#">FAQ</a>
+                <a href="#">Shipping Policy</a>
+                <a href="#">Returns & Exchanges</a>
+                <a href="#">Privacy Policy</a>
+            </div>
+
+            <div class="footer-section">
+                <h3>Subscribe to Our Newsletter</h3>
+                <p>Get the latest updates on new arrivals and special offers.</p>
+                <div class="newsletter-form">
+                    <input type="email" placeholder="Enter your email">
+                    <button><i class="fas fa-paper-plane"></i></button>
+                </div>
+
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 ShoeStore. All rights reserved.</p>
+        </div>
+    </footer>
+    <script src="assets/js/script.js"></script>
+</body>
+</html>

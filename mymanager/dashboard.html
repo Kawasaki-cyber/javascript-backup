@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Vente de Chaussures</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-red: #dc3545;
+            --primary-green: #198754;
+            --dark-bg: #212529;
+            --light-bg: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+        }
+
+        .sidebar {
+            height: 100vh;
+            background: linear-gradient(180deg, var(--dark-bg) 0%, #2c3034 100%);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            padding: 20px;
+            color: white;
+            overflow-y: auto;
+        }
+
+        .sidebar .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            color: var(--primary-red);
+        }
+
+        .sidebar .nav-item {
+            padding: 12px 15px;
+            margin: 5px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sidebar .nav-item:hover, .sidebar .nav-item.active {
+            background-color: var(--primary-red);
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .stat-card .icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .stat-card.sales .icon { background: var(--primary-red); }
+        .stat-card.revenue .icon { background: var(--primary-green); }
+        .stat-card.orders .icon { background: #0d6efd; }
+        .stat-card.products .icon { background: #6c757d; }
+
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            padding-left: 40px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+        }
+
+        .badge-nike { background-color: var(--dark-bg); }
+        .badge-adidas { background-color: var(--dark-bg); }
+        .badge-lacoste { background-color: var(--primary-green); }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-completed { background-color: #d1f2eb; color: var(--primary-green); }
+        .status-pending { background-color: #fff3cd; color: #856404; }
+        .status-cancelled { background-color: #f8d7da; color: #721c24; }
+
+        .filter-btn {
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            margin-top: auto;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-shoe-prints"></i> ShoeStore
+        </div>
+        <div class="nav-item active" onclick="showSection('dashboard')">
+            <i class="fas fa-chart-line"></i> Dashboard
+        </div>
+        <div class="nav-item" onclick="showSection('orders')">
+            <i class="fas fa-shopping-cart"></i> Commandes
+        </div>
+        <div class="nav-item" onclick="showSection('products')">
+            <i class="fas fa-box"></i> Produits
+        </div>
+        <div class="nav-item" onclick="showSection('customers')">
+            <i class="fas fa-users"></i> Clients
+        </div>
+        <div class="user-info mt-5">
+            <div class="user-avatar">
+                <i class="fas fa-user"></i>
+            </div>
+            <div>
+                <div style="font-weight: 600;">Admin</div>
+                <small style="opacity: 0.7;">Super Admin</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div id="dashboard-section">
+            <h2 class="mb-4">Tableau de Bord</h2>
+            
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="stat-card sales">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted mb-1">Ventes Totales</p>
+                                <h3 class="mb-0" id="totalSales">0</h3>
+                                <small class="text-success"><i class="fas fa-arrow-up"></i> 12% ce mois</small>
+                            </div>
+                            <div class="icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card revenue">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted mb-1">Revenu</p>
+                                <h3 class="mb-0" id="totalRevenue">0 MAD</h3>
+                                <small class="text-success"><i class="fas fa-arrow-up"></i> 8% ce mois</small>
+                            </div>
+                            <div class="icon">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card orders">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted mb-1">Commandes</p>
+                                <h3 class="mb-0" id="totalOrders">0</h3>
+                                <small class="text-danger"><i class="fas fa-arrow-down"></i> 3% ce mois</small>
+                            </div>
+                            <div class="icon">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card products">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <p class="text-muted mb-1">Produits</p>
+                                <h3 class="mb-0" id="totalProducts">0</h3>
+                                <small class="text-muted">3 marques</small>
+                            </div>
+                            <div class="icon">
+                                <i class="fas fa-box"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-8">
+                    <div class="chart-container">
+                        <h5 class="mb-3">Évolution des Ventes</h5>
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="chart-container">
+                        <h5 class="mb-3">Ventes par Marque</h5>
+                        <canvas id="brandChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="table-container">
+                        <h5 class="mb-3">Commandes Récentes</h5>
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" class="form-control" id="searchOrders" placeholder="Rechercher une commande...">
+                        </div>
+                        <div class="mb-3">
+                            <button class="btn btn-sm btn-outline-secondary filter-btn" onclick="filterOrders('all')">Tous</button>
+                            <button class="btn btn-sm btn-outline-success filter-btn" onclick="filterOrders('completed')">Complétées</button>
+                            <button class="btn btn-sm btn-outline-warning filter-btn" onclick="filterOrders('pending')">En attente</button>
+                            <button class="btn btn-sm btn-outline-danger filter-btn" onclick="filterOrders('cancelled')">Annulées</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Client</th>
+                                        <th>Produit</th>
+                                        <th>Marque</th>
+                                        <th>Montant</th>
+                                        <th>Statut</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ordersTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="orders-section" style="display: none;">
+            <h2 class="mb-4">Gestion des Commandes</h2>
+            <div class="table-container">
+                <p class="text-muted">Section complète des commandes...</p>
+            </div>
+        </div>
+
+        <div id="products-section" style="display: none;">
+            <h2 class="mb-4">Gestion des Produits</h2>
+            <div class="table-container">
+                <p class="text-muted">Section complète des produits...</p>
+            </div>
+        </div>
+
+        <div id="customers-section" style="display: none;">
+            <h2 class="mb-4">Gestion des Clients</h2>
+            <div class="table-container">
+                <p class="text-muted">Section complète des clients...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lodash.js/4.17.21/lodash.min.js"></script>
+    <script>
+        // Données simulées
+        const orders = [
+            { id: 1001, customer: "Ahmed El Amrani", product: "Air Max 270", brand: "Nike", amount: 1299, status: "completed", date: "2024-12-15" },
+            { id: 1002, customer: "Fatima Zahra", product: "Ultraboost 22", brand: "Adidas", amount: 1499, status: "pending", date: "2024-12-16" },
+            { id: 1003, customer: "Youssef Benjelloun", product: "Carnaby Evo", brand: "Lacoste", amount: 899, status: "completed", date: "2024-12-16" },
+            { id: 1004, customer: "Salma Idrissi", product: "Air Jordan 1", brand: "Nike", amount: 1799, status: "completed", date: "2024-12-17" },
+            { id: 1005, customer: "Karim Tahiri", product: "Stan Smith", brand: "Adidas", amount: 799, status: "cancelled", date: "2024-12-17" },
+            { id: 1006, customer: "Nadia Alami", product: "Graduate", brand: "Lacoste", amount: 1099, status: "pending", date: "2024-12-18" },
+            { id: 1007, customer: "Omar Fassi", product: "React Infinity", brand: "Nike", amount: 1399, status: "completed", date: "2024-12-18" },
+            { id: 1008, customer: "Zineb Majid", product: "NMD R1", brand: "Adidas", amount: 1199, status: "completed", date: "2024-12-18" }
+        ];
+
+        let allOrders = [...orders];
+        let filteredOrders = [...orders];
+
+        // Calculer les statistiques
+        function updateStats() {
+            const completedOrders = orders.filter(o => o.status === 'completed');
+            const totalSales = completedOrders.length;
+            const totalRevenue = completedOrders.reduce((sum, o) => sum + o.amount, 0);
+            
+            document.getElementById('totalSales').textContent = totalSales;
+            document.getElementById('totalRevenue').textContent = totalRevenue.toLocaleString() + ' MAD';
+            document.getElementById('totalOrders').textContent = orders.length;
+            document.getElementById('totalProducts').textContent = 24;
+        }
+
+        // Afficher les commandes dans le tableau
+        function displayOrders(ordersToDisplay) {
+            const tbody = document.getElementById('ordersTableBody');
+            tbody.innerHTML = '';
+            
+            ordersToDisplay.forEach(order => {
+                const statusClass = `status-${order.status}`;
+                const statusText = {
+                    completed: 'Complétée',
+                    pending: 'En attente',
+                    cancelled: 'Annulée'
+                }[order.status];
+                
+                const row = `
+                    <tr>
+                        <td>#${order.id}</td>
+                        <td>${order.customer}</td>
+                        <td>${order.product}</td>
+                        <td><span class="badge badge-${order.brand.toLowerCase()}">${order.brand}</span></td>
+                        <td>${order.amount} MAD</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td>${new Date(order.date).toLocaleDateString('fr-FR')}</td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // Fonction de recherche
+        document.getElementById('searchOrders').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            filteredOrders = allOrders.filter(order => 
+                order.customer.toLowerCase().includes(searchTerm) ||
+                order.product.toLowerCase().includes(searchTerm) ||
+                order.brand.toLowerCase().includes(searchTerm) ||
+                order.id.toString().includes(searchTerm)
+            );
+            displayOrders(filteredOrders);
+        });
+
+        // Fonction de filtrage
+        function filterOrders(status) {
+            if (status === 'all') {
+                filteredOrders = [...allOrders];
+            } else {
+                filteredOrders = allOrders.filter(order => order.status === status);
+            }
+            displayOrders(filteredOrders);
+        }
+
+        // Graphique des ventes
+        const salesCtx = document.getElementById('salesChart').getContext('2d');
+        const salesChart = new Chart(salesCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'],
+                datasets: [{
+                    label: 'Ventes 2024',
+                    data: [45, 52, 48, 65, 70, 75, 68, 80, 85, 90, 95, 98],
+                    borderColor: '#dc3545',
+                    backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Graphique par marque
+        const brandCtx = document.getElementById('brandChart').getContext('2d');
+        const brandChart = new Chart(brandCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Nike', 'Adidas', 'Lacoste'],
+                datasets: [{
+                    data: [45, 35, 20],
+                    backgroundColor: ['#212529', '#dc3545', '#198754'],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Navigation entre sections
+        function showSection(section) {
+            const sections = ['dashboard', 'orders', 'products', 'customers'];
+            sections.forEach(s => {
+                document.getElementById(s + '-section').style.display = 'none';
+            });
+            document.getElementById(section + '-section').style.display = 'block';
+            
+            // Mettre à jour le menu actif
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.nav-item').classList.add('active');
+        }
+
+        // Initialisation
+        updateStats();
+        displayOrders(filteredOrders);
+    </script>
+</body>
+</html>
