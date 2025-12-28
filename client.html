@@ -84,6 +84,23 @@
             </ul>
         </nav>
     </header>
+        <!-- Cart sidebar (toggled via JS) -->
+        <aside class="cart-sidebar" aria-hidden="true">
+            <div class="cart-header">
+                <h3>Your Cart</h3>
+                <button class="close-cart" aria-label="Close cart">&times;</button>
+            </div>
+            <div class="cart-items">
+                <!-- Cart items will be rendered here by JS -->
+            </div>
+            <div class="cart-footer">
+                <div class="cart-total">
+                    <span>Total</span>
+                    <span class="total-amount">$0.00</span>
+                </div>
+                <button class="checkout-btn">Checkout</button>
+            </div>
+        </aside>
 
     <section class="hero">
         <div class="hero-content">
@@ -254,6 +271,7 @@
             <p>&copy; 2025 ShoeStore. All rights reserved.</p>
         </div>
     </footer>
-    <script src="assets/js/script.js"></script>
 </body>
+<script src="assets/js/client.js" defer></script>
+</html>
 </html>
