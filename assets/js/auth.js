@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (isLoginPage || isRegisterPage) {
             // Redirect based on role
             if (session.role === 'admin') {
-                window.location.href = '/mymanager/dashboard.html';
+                window.location.href = 'mymanager/admin.html';
             } else {
                 window.location.href = 'client.html';
             }

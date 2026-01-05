@@ -6,8 +6,9 @@
     <title>ShoeStore | Premium Footwear Collection</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-    <link rel="stylesheet" href="/assets/css/client.css">
-  
+   <link rel="stylesheet" href="assets/css/client.css">
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/session-manager.js"></script>
 </head>
 <body>
     <!-- Header -->
@@ -36,7 +37,7 @@
                 <div class="user-actions">
                     <div class="user-profile" id="userProfile">
                         <!-- Login state (default) -->
-                        <div class="user-icon" id="loginIcon" onclick="window.location.href='login.html'">
+                        <div class="user-icon" id="loginIcon">
                             <i class="fas fa-user"></i>
                         </div>
                         
@@ -52,7 +53,7 @@
                                     <a href="#" onclick="viewProfile()"><i class="fas fa-user"></i> My Profile</a>
                                     <a href="#" onclick="viewOrders()"><i class="fas fa-shopping-bag"></i> My Orders</a>
                                     <div class="dropdown-divider" id="adminLinkSection" style="display: none;">
-                                        <a href="/mymanager/dashboard.html" target="_blank"><i class="fas fa-cog"></i> Admin Dashboard</a>
+                                        <a href="mymanager/admin.html" target="_blank"><i class="fas fa-cog"></i> Admin Dashboard</a>
                                     </div>
                                     <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
                                 </div>
@@ -106,24 +107,6 @@
             </ul>
         </nav>
     </header>
-        <!-- Cart sidebar (toggled via JS) -->
-        <aside class="cart-sidebar" aria-hidden="true">
-            <div class="cart-header">
-                <h3>Your Cart</h3>
-                <button class="close-cart" aria-label="Close cart">&times;</button>
-            </div>
-            <div class="cart-items">
-                <!-- Cart items will be rendered here by JS -->
-            </div>
-            <div class="cart-footer">
-                <div class="cart-total">
-                    <span>Total</span>
-                    <span class="total-amount">$0.00</span>
-                </div>
-                <button class="checkout-btn">Checkout</button>
-            </div>
-        </aside>
-
     <section class="hero">
         <div class="hero-content">
             <h1>Step Into Comfort & Style</h1>
@@ -295,21 +278,74 @@
     </footer>
 </body>
 <script src="assets/js/client.js" defer></script>
-<script src="user-session.js"></script>
+<script src="assets/js/user-session.js"></script>
 <script>
-    // Add auth check to protect pages
-    function checkAuth() {
-        // If user tries to access admin page without being admin
-        if (window.location.pathname.includes('/mymanager/dashboard.html')) {
-            const userSession = window.userSession;
-            if (!userSession || !userSession.isLoggedIn() || userSession.currentUser.role !== 'admin') {
-                alert('Access denied. Admin privileges required.');
+    // User icon click handler - ALWAYS redirects to login
+    document.addEventListener('DOMContentLoaded', function() {
+        const loginIcon = document.getElementById('loginIcon');
+        if (loginIcon) {
+            loginIcon.onclick = function(e) {
+                e.preventDefault();
+                e.stopPropagation();
                 window.location.href = 'login.html';
-            }
+            };
         }
-    }
-    // Call checkAuth when page loads
-    document.addEventListener('DOMContentLoaded', checkAuth);
+    });
+
+    // Global user menu functions
+    window.toggleUserMenu = function() {
+        const dropdown = document.getElementById('userDropdown');
+        if (dropdown) {
+            dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+        }
+    };
+
+    window.viewProfile = function() {
+        alert('Profile page coming soon!');
+        window.toggleUserMenu();
+    };
+
+    window.viewOrders = function() {
+        alert('Orders page coming soon!');
+        window.toggleUserMenu();
+    };
+
+    window.logout = function() {
+        if (confirm('Are you sure you want to logout?')) {
+            localStorage.removeItem('shoestore_session');
+            localStorage.removeItem('shoestore_session_expires');
+            localStorage.removeItem('shoestore_current_user');
+            window.location.href = 'login.html';
+        }
+    };
+
+    // Product filtering
+    window.filterProducts = function(category) {
+        const buttons = document.querySelectorAll('.filter-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        if (event && event.target) {
+            event.target.classList.add('active');
+        }
+        console.log('Filtering by: ' + category);
+    };
+
+    // Product sorting
+    window.sortProducts = function() {
+        const sortValue = document.getElementById('sortSelect').value;
+        console.log('Sorting by: ' + sortValue);
+    };
+
+    // Scroll to products section
+    window.scrollToProducts = function() {
+        const section = document.getElementById('products');
+        if (section) {
+            section.scrollIntoView({ behavior: 'smooth' });
+        }
+    };
+
+    // Checkout function
+    window.checkout = function() {
+        alert('Checkout functionality coming soon!');
+    };
 </script>
-</html>
 </html>

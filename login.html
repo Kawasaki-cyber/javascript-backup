@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
     <link rel="stylesheet" href="assets/css/login.css">
+    <script src="assets/js/auth.js"></script>
     <style>
         /* Additional styles for login page */
         .role-selector {
@@ -137,15 +138,28 @@
                     name: 'Store Administrator'
                 };
                 
-                localStorage.setItem('shoestore_session', JSON.stringify({
+                const sessionData = {
                     ...adminUser,
                     loggedIn: true,
                     loginTime: new Date().toISOString()
-                }));
+                };
+                
+                localStorage.setItem('shoestore_session', JSON.stringify(sessionData));
+                
+                // IMPORTANT: Set session expiration (24 hours)
+                const expiration = new Date();
+                expiration.setHours(expiration.getHours() + 24);
+                localStorage.setItem('shoestore_session_expires', expiration.toISOString());
+                
+                // Verify session was saved correctly
+                console.log('[LOGIN] Admin session created:', {
+                    session: JSON.parse(localStorage.getItem('shoestore_session')),
+                    expiration: localStorage.getItem('shoestore_session_expires')
+                });
                 
                 showMessage('Admin login successful! Redirecting...', 'success');
                 setTimeout(() => {
-                    window.location.href = '/mymanager/dashboard.html';
+                    window.location.href = 'mymanager/admin.html';
                 }, 1500);
                 return;
             }

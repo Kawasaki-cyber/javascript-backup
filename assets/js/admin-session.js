@@ -1,4 +1,28 @@
-// admin-dashboard.js - Admin dashboard functionality
+// admin-session.js - Enhanced Admin Authentication with Comprehensive Security Checks
+
+// Debug function to check session status
+function debugAdminSession() {
+    const sessionData = localStorage.getItem('shoestore_session');
+    const expiration = localStorage.getItem('shoestore_session_expires');
+    
+    console.log('='.repeat(50));
+    console.log('SESSION DEBUG INFO');
+    console.log('='.repeat(50));
+    console.log('Session Data:', sessionData ? JSON.parse(sessionData) : 'NOT FOUND');
+    console.log('Expiration:', expiration);
+    console.log('Current Time:', new Date().toISOString());
+    if (expiration) {
+        console.log('Is Expired:', new Date() > new Date(expiration));
+    }
+    console.log('='.repeat(50));
+}
+
+// Run debug on page load
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', debugAdminSession);
+} else {
+    debugAdminSession();
+}
 
 class AdminDashboard {
     constructor() {
@@ -6,45 +30,174 @@ class AdminDashboard {
         this.init();
     }
 
-    // Check if user is authenticated as admin
+    /**
+     * Comprehensive authentication check with multiple security validations
+     * Checks: Session exists, not expired, logged in, has admin role
+     */
     checkAuth() {
-        const userData = localStorage.getItem('shoestore_current_user');
-        if (!userData) {
-            this.redirectToLogin();
+        // Check 1: Session data exists
+        const sessionData = localStorage.getItem('shoestore_session');
+        if (!sessionData) {
+            console.warn('[AUTH] No session data found');
+            this.showAccessDenied('No active session. Please login first.', 'login');
             return;
         }
 
-        const user = JSON.parse(userData);
-        if (user.role !== 'admin') {
-            alert('Access denied. Admin privileges required.');
-            this.redirectToLogin();
+        // Check 2: Check session expiration
+        const expiration = localStorage.getItem('shoestore_session_expires');
+        if (!expiration) {
+            console.warn('[AUTH] No session expiration set');
+            this.showAccessDenied('Session invalid. Please login again.', 'login');
             return;
         }
 
-        // Update admin info
-        this.updateAdminInfo(user);
+        if (new Date() > new Date(expiration)) {
+            console.warn('[AUTH] Session expired');
+            // Clear expired session
+            this.clearSession();
+            this.showAccessDenied('Your session has expired. Please login again.', 'login');
+            return;
+        }
+
+        // Check 3: Parse and validate session
+        let session;
+        try {
+            session = JSON.parse(sessionData);
+        } catch (e) {
+            console.error('[AUTH] Failed to parse session:', e);
+            this.clearSession();
+            this.showAccessDenied('Invalid session data. Please login again.', 'login');
+            return;
+        }
+
+        // Check 4: User is marked as logged in
+        if (!session || !session.loggedIn) {
+            console.warn('[AUTH] User not marked as logged in', session);
+            this.clearSession();
+            this.showAccessDenied('You must be logged in to access this page.', 'login');
+            return;
+        }
+
+        // Check 5: User has admin role
+        if (!session.role || session.role !== 'admin') {
+            console.warn('[AUTH] User does not have admin role. Role:', session.role);
+            this.showAccessDenied(
+                'Admin privileges required. Your account does not have access to the admin dashboard.',
+                'client'
+            );
+            return;
+        }
+
+        // Check 6: Required fields exist
+        if (!session.id || !session.email) {
+            console.warn('[AUTH] Missing required session fields');
+            this.clearSession();
+            this.showAccessDenied('Invalid session data. Please login again.', 'login');
+            return;
+        }
+
+        // All checks passed - Authentication successful
+        console.log('[AUTH] ✅ All authentication checks passed for user:', session.email);
+        this.updateAdminInfo(session);
     }
 
-    // Update admin info in sidebar
+    /**
+     * Display a professional access denied modal
+     * @param {string} message - Error message to display
+     * @param {string} redirectTo - Where to redirect ('login' or 'client')
+     */
+    showAccessDenied(message, redirectTo = 'login') {
+        const redirectUrl = redirectTo === 'login' ? '../login.html' : '../client.html';
+        const redirectLabel = redirectTo === 'login' ? 'Go to Login' : 'Go to Homepage';
+
+        // Log the access denial for debugging
+        console.error('[ACCESS DENIED]', {
+            message,
+            redirectTo,
+            sessionData: localStorage.getItem('shoestore_session'),
+            expiration: localStorage.getItem('shoestore_session_expires'),
+            timestamp: new Date().toISOString()
+        });
+
+        // Create modal HTML
+        const modal = document.createElement('div');
+        modal.className = 'access-denied-modal-overlay';
+        modal.id = 'accessDeniedModal';
+        modal.innerHTML = `
+            <div class="access-denied-modal">
+                <div class="modal-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h2>Access Denied</h2>
+                <p class="modal-message">${message}</p>
+                <div class="modal-info">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Redirecting in <span id="redirectCount">5</span> seconds...</span>
+                </div>
+                <div class="modal-buttons">
+                    <button class="modal-btn-primary" onclick="window.location.href='${redirectUrl}'">
+                        <i class="fas fa-arrow-right"></i> ${redirectLabel} Now
+                    </button>
+                </div>
+            </div>
+        `;
+
+        // Add modal to page
+        document.body.appendChild(modal);
+
+        // Trigger animation
+        setTimeout(() => {
+            modal.classList.add('active');
+        }, 10);
+
+        // Auto-redirect after 5 seconds
+        let countdown = 5;
+        const countdownInterval = setInterval(() => {
+            countdown--;
+            const countdownEl = document.getElementById('redirectCount');
+            if (countdownEl) {
+                countdownEl.textContent = countdown;
+            }
+
+            if (countdown <= 0) {
+                clearInterval(countdownInterval);
+                window.location.href = redirectUrl;
+            }
+        }, 1000);
+
+        // Prevent page interaction
+        document.body.style.overflow = 'hidden';
+    }
+
+    /**
+     * Clear session data from localStorage
+     */
+    clearSession() {
+        localStorage.removeItem('shoestore_session');
+        localStorage.removeItem('shoestore_session_expires');
+        localStorage.removeItem('shoestore_current_user');
+    }
+
+    /**
+     * Update admin information in the dashboard
+     * @param {object} user - User session object
+     */
     updateAdminInfo(user) {
         const adminName = document.getElementById('adminName');
         const adminAvatar = document.getElementById('adminAvatar');
-        
+
         if (adminName) {
-            adminName.textContent = `${user.firstName} ${user.lastName}`;
+            adminName.textContent = `${user.firstName || user.name || 'Admin'}`;
         }
-        
-        if (adminAvatar) {
-            adminAvatar.textContent = user.firstName.charAt(0);
+
+        if (adminAvatar && user.firstName) {
+            adminAvatar.textContent = user.firstName.charAt(0).toUpperCase();
         }
     }
 
-    // Redirect to login page
-    redirectToLogin() {
-        window.location.href = 'login.html';
-    }
-
-    // Initialize dashboard
+    /**
+     * Initialize dashboard
+     */
     init() {
         this.loadStats();
         this.loadRecentOrders();
@@ -53,35 +206,48 @@ class AdminDashboard {
         this.initEventListeners();
     }
 
-    // Load dashboard statistics
+    /**
+     * Load dashboard statistics
+     */
     loadStats() {
         // Load products count
         const products = JSON.parse(localStorage.getItem('shoestore_products') || '[]');
-        document.getElementById('totalProducts').textContent = products.length;
-        
+        const totalProductsEl = document.getElementById('totalProducts');
+        if (totalProductsEl) {
+            totalProductsEl.textContent = products.length;
+        }
+
         // Load users count
         const users = JSON.parse(localStorage.getItem('shoestore_users') || '[]');
-        document.getElementById('totalUsers').textContent = users.length;
-        
+        const totalUsersEl = document.getElementById('totalUsers');
+        if (totalUsersEl) {
+            totalUsersEl.textContent = users.length;
+        }
+
         // Load orders count
         const orders = JSON.parse(localStorage.getItem('shoestore_orders') || '[]');
-        document.getElementById('totalOrders').textContent = orders.length;
+        const totalOrdersEl = document.getElementById('totalOrders');
+        if (totalOrdersEl) {
+            totalOrdersEl.textContent = orders.length;
+        }
     }
 
-    // Load recent orders
+    /**
+     * Load recent orders
+     */
     loadRecentOrders() {
         const orders = JSON.parse(localStorage.getItem('shoestore_orders') || '[]');
         const tbody = document.getElementById('ordersTableBody');
-        
+
         if (!tbody) return;
-        
+
         tbody.innerHTML = '';
-        
+
         // Sort by date (newest first) and get first 5
         const recentOrders = orders
             .sort((a, b) => new Date(b.date) - new Date(a.date))
             .slice(0, 5);
-        
+
         if (recentOrders.length === 0) {
             tbody.innerHTML = `
                 <tr>
@@ -93,11 +259,11 @@ class AdminDashboard {
             `;
             return;
         }
-        
+
         recentOrders.forEach(order => {
             const row = document.createElement('tr');
             const statusClass = this.getStatusClass(order.status);
-            
+
             row.innerHTML = `
                 <td>#${order.id.toString().padStart(5, '0')}</td>
                 <td>${order.customerName}</td>
@@ -119,15 +285,17 @@ class AdminDashboard {
         });
     }
 
-    // Load products
+    /**
+     * Load products
+     */
     loadProducts() {
         const products = JSON.parse(localStorage.getItem('shoestore_products') || '[]');
         const tbody = document.getElementById('productsTableBody');
-        
+
         if (!tbody) return;
-        
+
         tbody.innerHTML = '';
-        
+
         if (products.length === 0) {
             tbody.innerHTML = `
                 <tr>
@@ -142,12 +310,12 @@ class AdminDashboard {
             `;
             return;
         }
-        
+
         products.forEach(product => {
             const row = document.createElement('tr');
             const statusClass = product.stock > 0 ? 'status-completed' : 'status-cancelled';
             const statusText = product.stock > 0 ? 'In Stock' : 'Out of Stock';
-            
+
             row.innerHTML = `
                 <td>${product.id}</td>
                 <td>
@@ -177,20 +345,21 @@ class AdminDashboard {
         });
     }
 
-    // Load customers
+    /**
+     * Load customers
+     */
     loadCustomers() {
         const users = JSON.parse(localStorage.getItem('shoestore_users') || '[]');
-        const customers = users.filter(user => user.role === 'customer');
         const tbody = document.getElementById('customersTableBody');
-        
+
         if (!tbody) return;
-        
+
         tbody.innerHTML = '';
-        
-        if (customers.length === 0) {
+
+        if (users.length === 0) {
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="7" style="text-align: center; padding: 40px;">
+                    <td colspan="6" style="text-align: center; padding: 40px;">
                         <i class="fas fa-users" style="font-size: 40px; color: #ddd; margin-bottom: 10px;"></i>
                         <p>No customers yet</p>
                     </td>
@@ -198,50 +367,60 @@ class AdminDashboard {
             `;
             return;
         }
-        
-        customers.forEach(customer => {
+
+        // Get first 5 customers
+        users.slice(0, 5).forEach(user => {
             const row = document.createElement('tr');
-            const orders = JSON.parse(localStorage.getItem('shoestore_orders') || '[]');
-            const customerOrders = orders.filter(order => order.customerEmail === customer.email);
-            
+            const statusClass = user.isActive ? 'status-completed' : 'status-cancelled';
+            const statusText = user.isActive ? 'Active' : 'Inactive';
+
             row.innerHTML = `
-                <td>${customer.id}</td>
-                <td>${customer.firstName} ${customer.lastName}</td>
-                <td>${customer.email}</td>
-                <td>${customer.phone || 'N/A'}</td>
-                <td>${customerOrders.length}</td>
-                <td>${new Date(customer.createdAt).toLocaleDateString()}</td>
+                <td>${user.firstName} ${user.lastName}</td>
+                <td>${user.email}</td>
+                <td>${new Date(user.createdAt).toLocaleDateString()}</td>
+                <td><span class="status ${statusClass}">${statusText}</span></td>
                 <td>
-                    <div class="action-buttons">
-                        <button class="btn btn-sm btn-edit" onclick="viewCustomer(${customer.id})">
-                            <i class="fas fa-eye"></i>
-                        </button>
-                        <button class="btn btn-sm" onclick="sendEmail('${customer.email}')">
-                            <i class="fas fa-envelope"></i>
-                        </button>
-                    </div>
+                    <button class="btn btn-sm btn-edit" onclick="viewCustomer('${user.id}')">
+                        <i class="fas fa-eye"></i>
+                    </button>
                 </td>
             `;
             tbody.appendChild(row);
         });
     }
 
-    // Initialize event listeners
+    /**
+     * Get status CSS class
+     */
+    getStatusClass(status) {
+        const statusMap = {
+            'completed': 'status-completed',
+            'pending': 'status-pending',
+            'cancelled': 'status-cancelled',
+            'shipped': 'status-shipped'
+        };
+        return statusMap[status] || 'status-pending';
+    }
+
+    /**
+     * Capitalize first letter utility
+     */
+    capitalizeFirstLetter(str = '') {
+        if (!str) return '';
+        return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    /**
+     * Initialize event listeners
+     */
     initEventListeners() {
-        // Product form submission
-        const productForm = document.getElementById('productForm');
-        if (productForm) {
-            productForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                this.saveProduct();
-            });
-        }
-        
         // Initialize with demo products if none exist
         this.initDemoProducts();
     }
 
-    // Initialize demo products
+    /**
+     * Initialize demo products
+     */
     initDemoProducts() {
         if (!localStorage.getItem('shoestore_products')) {
             const demoProducts = [
@@ -334,21 +513,24 @@ class AdminDashboard {
         this.loadProducts();
         this.loadStats();
     }
-
-    capitalizeFirstLetter(str = '') {
-        if (!str) return '';
-        return str.charAt(0).toUpperCase() + str.slice(1);
-    }
-
-    getStatusClass(status = '') {
-        const s = (status || '').toString().toLowerCase();
-        if (s === 'completed' || s === 'delivered' || s === 'in stock') return 'status-completed';
-        if (s === 'pending') return 'status-pending';
-        return 'status-cancelled';
-    }
 }
 
-// -- Global helper stubs used by markup --
+// Initialize dashboard when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+    window.adminDashboardInstance = new AdminDashboard();
+});
+
+// Global logout function
+window.adminLogout = function() {
+    if (confirm('Are you sure you want to logout?')) {
+        localStorage.removeItem('shoestore_session');
+        localStorage.removeItem('shoestore_session_expires');
+        localStorage.removeItem('shoestore_current_user');
+        window.location.href = '../login.html';
+    }
+};
+
+// Global helper functions
 window.viewOrder = function (id) {
     const orders = JSON.parse(localStorage.getItem('shoestore_orders') || '[]');
     const order = orders.find(o => o.id === id);
@@ -408,8 +590,3 @@ window.addNewProduct = function () {
     document.getElementById('productId').value = '';
     document.getElementById('productName')?.focus();
 };
-
-// instantiate dashboard when DOM ready
-document.addEventListener('DOMContentLoaded', function () {
-    window.adminDashboardInstance = new AdminDashboard();
-});
