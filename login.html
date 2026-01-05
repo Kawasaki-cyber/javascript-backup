@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - ShoeStore</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="assets/css/login.css">
+    <style>
+        /* Additional styles for login page */
+        .role-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .role-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .role-btn.active {
+            background-color: var(--primary-red);
+            color: white;
+            border-color: var(--primary-red);
+        }
+
+        .demo-credentials {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .demo-credentials h4 {
+            margin-bottom: 10px;
+            color: var(--dark-bg);
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <a href="client.html" class="logo">
+                <i class="fas fa-shoe-prints"></i> Shoe<span>Store</span>
+            </a>
+            
+            <h2 class="auth-title">Welcome Back</h2>
+            <p class="auth-subtitle">Sign in to access your account</p>
+            
+            <div class="role-selector">
+                <button class="role-btn active" onclick="selectRole('client')">Client</button>
+                <button class="role-btn" onclick="selectRole('admin')">Admin</button>
+            </div>
+            
+            <div class="error-message" id="errorMessage"></div>
+            <div class="success-message" id="successMessage"></div>
+            
+            <form class="auth-form" id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" class="form-control" placeholder="Enter your email" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="auth-btn">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </button>
+            </form>
+            
+            <div class="auth-links">
+                <a href="register.html">Create an account</a>
+                <a href="#" onclick="showForgotPassword()">Forgot password?</a>
+            </div>
+            
+            <div class="demo-credentials">
+                <h4>Demo Accounts:</h4>
+                <p><strong>Admin:</strong> admin@shoestore.com / password: Admin@123</p>
+                <p><strong>Customer:</strong> customer@example.com / password: Customer123</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/auth.js"></script>
+    <script>
+        // Role selector for login page
+        function selectRole(role) {
+            const buttons = document.querySelectorAll('.role-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.toLowerCase().includes(role)) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        // Handle login form submission
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const role = document.querySelector('.role-btn.active')?.textContent.toLowerCase() || 'client';
+            
+            if (!email || !password) {
+                showMessage('Please fill in all fields', 'error');
+                return;
+            }
+            
+            // Check admin login first
+            if (role === 'admin' && email === 'admin@shoestore.com' && password === 'Admin@123') {
+                const adminUser = {
+                    id: 'admin_001',
+                    firstName: 'Admin',
+                    lastName: 'User',
+                    email: 'admin@shoestore.com',
+                    role: 'admin',
+                    name: 'Store Administrator'
+                };
+                
+                localStorage.setItem('shoestore_session', JSON.stringify({
+                    ...adminUser,
+                    loggedIn: true,
+                    loginTime: new Date().toISOString()
+                }));
+                
+                showMessage('Admin login successful! Redirecting...', 'success');
+                setTimeout(() => {
+                    window.location.href = '/mymanager/dashboard.html';
+                }, 1500);
+                return;
+            }
+            
+            // Check regular user login
+            const users = JSON.parse(localStorage.getItem('shoestore_users') || '[]');
+            const user = users.find(u => u.email === email);
+            
+            if (!user) {
+                showMessage('No account found with this email', 'error');
+                return;
+            }
+            
+            if (user.password !== hashPassword(password)) {
+                showMessage('Invalid password', 'error');
+                return;
+            }
+            
+            localStorage.setItem('shoestore_session', JSON.stringify({
+                id: user.id,
+                email: user.email,
+                name: `${user.firstName} ${user.lastName}`,
+                role: user.role || 'client',
+                loggedIn: true,
+                loginTime: new Date().toISOString()
+            }));
+            
+            showMessage('Login successful! Redirecting...', 'success');
+            
+            setTimeout(() => {
+                window.location.href = 'client.html';
+            }, 1500);
+        });
+        
+        function showForgotPassword() {
+            const email = prompt('Enter your email address to reset password:');
+            if (email) {
+                alert(`Password reset link sent to ${email} (simulated)`);
+            }
+        }
+        
+        function showMessage(message, type) {
+            const errorDiv = document.getElementById('errorMessage');
+            const successDiv = document.getElementById('successMessage');
+            
+            if (type === 'error' && errorDiv) {
+                errorDiv.textContent = message;
+                errorDiv.style.display = 'block';
+                if (successDiv) successDiv.style.display = 'none';
+                
+                setTimeout(() => {
+                    errorDiv.style.display = 'none';
+                }, 5000);
+            } else if (type === 'success' && successDiv) {
+                successDiv.textContent = message;
+                successDiv.style.display = 'block';
+                if (errorDiv) errorDiv.style.display = 'none';
+                
+                setTimeout(() => {
+                    successDiv.style.display = 'none';
+                }, 3000);
+            }
+        }
+        
+        function hashPassword(password) {
+            // Simple hash for demo
+            let hash = 0;
+            for (let i = 0; i < password.length; i++) {
+                const char = password.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            return hash.toString();
+        }
+    </script>
+</body>
+</html>

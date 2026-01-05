@@ -34,8 +34,30 @@
                 </div>
                 
                 <div class="user-actions">
-                    <div class="user-icon">
-                        <i class="fas fa-user"></i>
+                    <div class="user-profile" id="userProfile">
+                        <!-- Login state (default) -->
+                        <div class="user-icon" id="loginIcon" onclick="window.location.href='login.html'">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        
+                        <!-- Logged in state (hidden by default) -->
+                        <div class="logged-in-user" id="loggedInUser" style="display: none;">
+                            <div class="user-dropdown">
+                                <div class="user-greeting" onclick="toggleUserMenu()">
+                                    <i class="fas fa-user-circle"></i>
+                                    <span id="userName">User</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                                <div class="dropdown-menu" id="userDropdown" style="display: none;">
+                                    <a href="#" onclick="viewProfile()"><i class="fas fa-user"></i> My Profile</a>
+                                    <a href="#" onclick="viewOrders()"><i class="fas fa-shopping-bag"></i> My Orders</a>
+                                    <div class="dropdown-divider" id="adminLinkSection" style="display: none;">
+                                        <a href="/mymanager/dashboard.html" target="_blank"><i class="fas fa-cog"></i> Admin Dashboard</a>
+                                    </div>
+                                    <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     
                     <div class="cart-icon" onclick="toggleCart()">
@@ -273,5 +295,21 @@
     </footer>
 </body>
 <script src="assets/js/client.js" defer></script>
+<script src="user-session.js"></script>
+<script>
+    // Add auth check to protect pages
+    function checkAuth() {
+        // If user tries to access admin page without being admin
+        if (window.location.pathname.includes('/mymanager/dashboard.html')) {
+            const userSession = window.userSession;
+            if (!userSession || !userSession.isLoggedIn() || userSession.currentUser.role !== 'admin') {
+                alert('Access denied. Admin privileges required.');
+                window.location.href = 'login.html';
+            }
+        }
+    }
+    // Call checkAuth when page loads
+    document.addEventListener('DOMContentLoaded', checkAuth);
+</script>
 </html>
 </html>

@@ -485,6 +485,65 @@
         // Initialisation
         updateStats();
         displayOrders(filteredOrders);
+
+    // Check authentication on dashboard load
+    document.addEventListener('DOMContentLoaded', function() {
+        const sessionData = localStorage.getItem('shoestore_session');
+        const expiration = localStorage.getItem('shoestore_session_expires');
+        
+        if (!sessionData || !expiration) {
+            alert('Access denied. Please login first.');
+            window.location.href = '../login.html';
+            return;
+        }
+        
+        // Check if session expired
+        const now = new Date();
+        const expireTime = new Date(expiration);
+        if (now > expireTime) {
+            alert('Your session has expired. Please login again.');
+            localStorage.removeItem('shoestore_session');
+            localStorage.removeItem('shoestore_session_expires');
+            window.location.href = '../login.html';
+            return;
+        }
+        
+        const session = JSON.parse(sessionData);
+        
+        // Check if user is admin
+        if (session.role !== 'admin') {
+            alert('Access denied. Admin privileges required.');
+            window.location.href = '../client.html';
+            return;
+        }
+        
+        // Update admin info
+        const adminName = document.querySelector('.user-info div:first-child');
+        if (adminName && session.name) {
+            adminName.innerHTML = `
+                <div style="font-weight: 600;">${session.name}</div>
+                <small style="opacity: 0.7;">${session.role}</small>
+            `;
+        }
+        
+        // Add logout functionality
+        document.querySelector('.user-info').addEventListener('click', function() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('shoestore_session');
+                localStorage.removeItem('shoestore_session_expires');
+                window.location.href = '../login.html';
+            }
+        });
+    });
+    
+    // Add logout function
+    function adminLogout() {
+        if (confirm('Are you sure you want to logout?')) {
+            localStorage.removeItem('shoestore_session');
+            localStorage.removeItem('shoestore_session_expires');
+            window.location.href = '../login.html';
+        }
+    }
     </script>
 </body>
 </html>
