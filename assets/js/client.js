@@ -99,3 +99,78 @@ document.addEventListener('DOMContentLoaded', () => {
 	// initial render
 	renderCart();
 });
+
+const CLIENT_KEY = 'shoestore_clients';
+
+// CREATE
+function addClient(client) {
+    const clients = getData(CLIENT_KEY);
+    client.id = generateId();
+    clients.push(client);
+    saveData(CLIENT_KEY, clients);
+}
+
+// READ
+function getClients() {
+    return getData(CLIENT_KEY);
+}
+
+// UPDATE
+function updateClient(id, updatedClient) {
+    let clients = getClients();
+    clients = clients.map(c => c.id === id ? { ...c, ...updatedClient } : c);
+    saveData(CLIENT_KEY, clients);
+}
+
+// DELETE
+function deleteClient(id) {
+    const clients = getClients().filter(c => c.id !== id);
+    saveData(CLIENT_KEY, clients);
+}
+
+// clients.js - CRUD pour les clients (utilise window.storage)
+
+const CLIENTS_KEY = 'shoestore_clients';
+
+function _ensureArray(a){ return Array.isArray(a)?a:[]; }
+
+function getClients(){ return _ensureArray(window.storage.getData(CLIENTS_KEY)); }
+
+function getClientById(id){ if(!id) return null; return getClients().find(c=>String(c.id)===String(id))||null; }
+
+function addClient(data = {}){
+    const list = getClients();
+    const now = new Date().toISOString();
+    const client = Object.assign({}, data, {
+        id: window.storage.generateId('client'),
+        name: data.name || 'Client',
+        email: data.email || '',
+        phone: data.phone || '',
+        address: data.address || '',
+        createdAt: data.createdAt || now
+    });
+    list.unshift(client);
+    window.storage.saveData(CLIENTS_KEY, list);
+    return client;
+}
+
+function updateClient(id, updates = {}){
+    if(!id) return false;
+    const list = getClients();
+    const idx = list.findIndex(c=>String(c.id)===String(id));
+    if(idx===-1) return false;
+    list[idx] = Object.assign({}, list[idx], updates);
+    window.storage.saveData(CLIENTS_KEY, list);
+    return true;
+}
+
+function deleteClient(id){
+    if(!id) return false;
+    const before = getClients().length;
+    const filtered = getClients().filter(c=>String(c.id)!==String(id));
+    if(filtered.length===before) return false;
+    window.storage.saveData(CLIENTS_KEY, filtered);
+    return true;
+}
+
+window.clientsAPI = { getClients, getClientById, addClient, updateClient, deleteClient };
