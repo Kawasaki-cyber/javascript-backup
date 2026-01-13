@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
    <link rel="stylesheet" href="assets/css/client.css">
+    <script src="assets/js/storage.js"></script>
     <script src="assets/js/auth.js"></script>
     <script src="assets/js/session-manager.js"></script>
 </head>
@@ -195,7 +196,7 @@
     
     <div class="cart-sidebar" id="cartSidebar">
         <div class="cart-header">
-            <h3><i class="fas fa-shopping-cart"></i> Your Cart</h3>
+            <h3><i class="fas fa-shopping-cart"></i> Votre Panier</h3>
             <button class="close-cart" onclick="toggleCart()">
                 <i class="fas fa-times"></i>
             </button>
@@ -205,26 +206,26 @@
             <!-- Cart items will be dynamically loaded here -->
             <div class="cart-empty" id="emptyCartMessage">
                 <i class="fas fa-shopping-cart"></i>
-                <p>Your cart is empty</p>
-                <p>Add some products to get started!</p>
+                <p>Votre panier est vide</p>
+                <p>Ajoutez des produits pour commencer!</p>
             </div>
         </div>
         
         <div class="cart-footer" id="cartFooter" style="display: none;">
             <div class="cart-subtotal">
-                <span>Subtotal</span>
-                <span id="cartSubtotal">$0.00</span>
+                <span>Sous-total</span>
+                <span id="cartSubtotal">0.00 MAD</span>
             </div>
             <div class="cart-subtotal">
-                <span>Shipping</span>
-                <span>Free</span>
+                <span>Livraison</span>
+                <span>Gratuite</span>
             </div>
             <div class="cart-total">
                 <span>Total</span>
-                <span id="cartTotal">$0.00</span>
+                <span id="cartTotal">0.00 MAD</span>
             </div>
             <button class="checkout-btn" onclick="checkout()">
-                Proceed to Checkout <i class="fas fa-arrow-right"></i>
+                Passer la commande <i class="fas fa-arrow-right"></i>
             </button>
         </div>
     </div>
@@ -277,8 +278,9 @@
         </div>
     </footer>
 </body>
-<script src="assets/js/client.js" defer></script>
+<script src="assets/js/storage.js"></script>
 <script src="assets/js/user-session.js"></script>
+<script src="assets/js/client.js"></script>
 <script>
     // User icon click handler - ALWAYS redirects to login
     document.addEventListener('DOMContentLoaded', function() {
@@ -319,22 +321,6 @@
         }
     };
 
-    // Product filtering
-    window.filterProducts = function(category) {
-        const buttons = document.querySelectorAll('.filter-btn');
-        buttons.forEach(btn => btn.classList.remove('active'));
-        if (event && event.target) {
-            event.target.classList.add('active');
-        }
-        console.log('Filtering by: ' + category);
-    };
-
-    // Product sorting
-    window.sortProducts = function() {
-        const sortValue = document.getElementById('sortSelect').value;
-        console.log('Sorting by: ' + sortValue);
-    };
-
     // Scroll to products section
     window.scrollToProducts = function() {
         const section = document.getElementById('products');
@@ -342,10 +328,7 @@
             section.scrollIntoView({ behavior: 'smooth' });
         }
     };
-
-    // Checkout function
-    window.checkout = function() {
-        alert('Checkout functionality coming soon!');
-    };
+    
+    // Note: filterProducts, sortProducts, and checkout are now handled by client.js
 </script>
 </html>

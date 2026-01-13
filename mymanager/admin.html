@@ -390,7 +390,8 @@
             <thead>
                 <tr>
                     <th>Client</th>
-                    <th>Produit</th>
+                    <th>Produits</th>
+                    <th>Quantité</th>
                     <th>Montant</th>
                     <th>Statut</th>
                     <th>Date</th>
@@ -454,8 +455,8 @@
                             <tr>
                                 <th>ID</th>
                                 <th>Client</th>
-                                <th>Produit</th>
-                                <th>Marque</th>
+                                <th>Produits</th>
+                                <th>Quantité</th>
                                 <th>Montant</th>
                                 <th>Statut</th>
                                 <th>Date</th>
@@ -680,26 +681,158 @@
                 return;
             }
             
-            tbody.innerHTML = orders.map(order => `
-                <tr>
-                    <td>#${order.id.substr(-6)}</td>
-                    <td>${order.customer}</td>
-                    <td>${order.product}</td>
-                    <td><span class="badge badge-${order.brand?.toLowerCase()}">${order.brand || 'N/A'}</span></td>
-                    <td>${order.amount} MAD</td>
-                    <td><span class="status-badge status-${order.status}">${getStatusLabel(order.status)}</span></td>
-                    <td>${new Date(order.date).toLocaleDateString('fr-FR')}</td>
-                    <td>
-                        <button class="btn-action edit" onclick="editOrder('${order.id}')">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button class="btn-action delete" onclick="deleteOrder('${order.id}')">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </td>
-                </tr>
-            `).join('');
+            tbody.innerHTML = orders.map(order => {
+                // Gérer les anciennes commandes (format simple) et les nouvelles (avec items)
+                let productsList = '';
+                let totalQuantity = 0;
+                let totalAmount = 0;
+                
+                if (order.items && Array.isArray(order.items)) {
+                    // Nouveau format avec items
+                    productsList = order.items.map(item => 
+                        `${item.name} (${item.brand || 'N/A'}) x${item.quantity}`
+                    ).join('<br>');
+                    totalQuantity = order.items.reduce((sum, item) => sum + item.quantity, 0);
+                    totalAmount = order.total || order.subtotal || 0;
+                } else {
+                    // Ancien format (rétrocompatibilité)
+                    productsList = `${order.product || 'N/A'} (${order.brand || 'N/A'})`;
+                    totalQuantity = 1;
+                    totalAmount = order.amount || 0;
+                }
+                
+                return `
+                    <tr>
+                        <td>#${order.id ? order.id.substr(-6) : 'N/A'}</td>
+                        <td>${order.customer || 'Client Anonyme'}</td>
+                        <td style="max-width: 300px;">
+                            <div style="font-size: 13px; line-height: 1.6;">
+                                ${productsList}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge" style="background: #0d6efd; color: white; padding: 5px 10px; border-radius: 15px;">
+                                ${totalQuantity} article${totalQuantity > 1 ? 's' : ''}
+                            </span>
+                        </td>
+                        <td><strong>${totalAmount.toFixed(2)} MAD</strong></td>
+                        <td><span class="status-badge status-${order.status || 'pending'}">${getStatusLabel(order.status || 'pending')}</span></td>
+                        <td>${order.date ? new Date(order.date).toLocaleDateString('fr-FR') : 'N/A'}</td>
+                        <td>
+                            <button class="btn-action edit" onclick="viewOrderDetails('${order.id}')" title="Voir les détails">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn-action edit" onclick="editOrder('${order.id}')" title="Modifier">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-action delete" onclick="deleteOrder('${order.id}')" title="Supprimer">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
         }
+        
+        // Fonction pour voir les détails d'une commande
+        function viewOrderDetails(orderId) {
+            const orders = storage.getData('shoestore_orders');
+            const order = orders.find(o => o.id === orderId);
+            
+            if (!order) {
+                showToast('Commande non trouvée', 'error');
+                return;
+            }
+            
+            let detailsHTML = `
+                <div style="padding: 20px;">
+                    <h4 style="margin-bottom: 20px; color: var(--dark-bg);">
+                        <i class="fas fa-shopping-cart"></i> Détails de la commande #${order.id.substr(-6)}
+                    </h4>
+                    <div style="margin-bottom: 15px;">
+                        <strong>Client:</strong> ${order.customer || 'N/A'}<br>
+                        ${order.customerEmail ? `<strong>Email:</strong> ${order.customerEmail}<br>` : ''}
+                        <strong>Date:</strong> ${order.date ? new Date(order.date).toLocaleString('fr-FR') : 'N/A'}<br>
+                        <strong>Statut:</strong> <span class="status-badge status-${order.status || 'pending'}">${getStatusLabel(order.status || 'pending')}</span>
+                    </div>
+                    <hr style="margin: 20px 0;">
+                    <h5 style="margin-bottom: 15px;">Produits commandés:</h5>
+                    <table class="table" style="margin-bottom: 20px;">
+                        <thead>
+                            <tr>
+                                <th>Produit</th>
+                                <th>Marque</th>
+                                <th>Prix unitaire</th>
+                                <th>Quantité</th>
+                                <th>Sous-total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            if (order.items && Array.isArray(order.items)) {
+                order.items.forEach(item => {
+                    detailsHTML += `
+                        <tr>
+                            <td>${item.name}</td>
+                            <td>${item.brand || 'N/A'}</td>
+                            <td>${item.price.toFixed(2)} MAD</td>
+                            <td>${item.quantity}</td>
+                            <td><strong>${item.subtotal.toFixed(2)} MAD</strong></td>
+                        </tr>
+                    `;
+                });
+            } else {
+                // Ancien format
+                detailsHTML += `
+                    <tr>
+                        <td>${order.product || 'N/A'}</td>
+                        <td>${order.brand || 'N/A'}</td>
+                        <td>${order.amount || 0} MAD</td>
+                        <td>1</td>
+                        <td><strong>${order.amount || 0} MAD</strong></td>
+                    </tr>
+                `;
+            }
+            
+            detailsHTML += `
+                        </tbody>
+                        <tfoot>
+                            <tr style="background: #f8f9fa; font-weight: bold;">
+                                <td colspan="4" style="text-align: right;">Total:</td>
+                                <td>${(order.total || order.amount || 0).toFixed(2)} MAD</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            `;
+            
+            // Créer une modal pour afficher les détails
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay active';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 700px;">
+                    ${detailsHTML}
+                    <div style="text-align: right; margin-top: 20px;">
+                        <button class="btn btn-secondary" onclick="this.closest('.modal-overlay').remove()">
+                            Fermer
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Fermer en cliquant sur l'overlay
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+        }
+        
+        // Exposer la fonction globalement
+        window.viewOrderDetails = viewOrderDetails;
 
         function saveOrder() {
             const customer = document.getElementById('order_customer').value.trim();
@@ -1051,7 +1184,7 @@
     if (!orders.length) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="5" class="text-center text-muted">
+                <td colspan="6" class="text-center text-muted">
                     Aucune commande récente
                 </td>
             </tr>
@@ -1061,22 +1194,43 @@
 
     // Trier par date décroissante (plus récentes d'abord)
     const lastOrders = orders
-        .sort((a, b) => new Date(b.date) - new Date(a.date))
+        .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0))
         .slice(0, 5);
 
-    tbody.innerHTML = lastOrders.map(order => `
-        <tr>
-            <td>${order.customer}</td>
-            <td>${order.product}</td>
-            <td>${order.amount} MAD</td>
-            <td>
-                <span class="status-badge status-${order.status}">
-                    ${getStatusLabel(order.status)}
-                </span>
-            </td>
-            <td>${new Date(order.date).toLocaleDateString('fr-FR')}</td>
-        </tr>
-    `).join('');
+    tbody.innerHTML = lastOrders.map(order => {
+        let productsList = '';
+        let totalQuantity = 0;
+        let totalAmount = 0;
+        
+        if (order.items && Array.isArray(order.items)) {
+            // Nouveau format avec items
+            productsList = order.items.map(item => 
+                `${item.name} x${item.quantity}`
+            ).join(', ');
+            totalQuantity = order.items.reduce((sum, item) => sum + item.quantity, 0);
+            totalAmount = order.total || order.subtotal || 0;
+        } else {
+            // Ancien format (rétrocompatibilité)
+            productsList = order.product || 'N/A';
+            totalQuantity = 1;
+            totalAmount = order.amount || 0;
+        }
+        
+        return `
+            <tr>
+                <td>${order.customer || 'Client Anonyme'}</td>
+                <td style="max-width: 250px; font-size: 13px;">${productsList}</td>
+                <td><span class="badge" style="background: #0d6efd; color: white;">${totalQuantity}</span></td>
+                <td><strong>${totalAmount.toFixed(2)} MAD</strong></td>
+                <td>
+                    <span class="status-badge status-${order.status || 'pending'}">
+                        ${getStatusLabel(order.status || 'pending')}
+                    </span>
+                </td>
+                <td>${order.date ? new Date(order.date).toLocaleDateString('fr-FR') : 'N/A'}</td>
+            </tr>
+        `;
+    }).join('');
 }
 
     </script>
