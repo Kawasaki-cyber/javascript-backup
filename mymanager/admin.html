@@ -619,27 +619,6 @@
             }
         };
 
-        // Initialize demo data
-        function initDemoData() {
-            if (!storage.getData('shoestore_orders').length) {
-                storage.saveData('shoestore_orders', [
-                    { id: storage.generateId('order'), customer: "Ahmed El Amrani", product: "Air Max 270", brand: "Nike", amount: 1299, status: "completed", date: "2024-12-15" },
-                    { id: storage.generateId('order'), customer: "Fatima Zahra", product: "Ultraboost 22", brand: "Adidas", amount: 1499, status: "pending", date: "2024-12-16" }
-                ]);
-            }
-            if (!storage.getData('shoestore_products').length) {
-                storage.saveData('shoestore_products', [
-                    { id: storage.generateId('product'), name: "Air Max 270", brand: "Nike", price: 1299, stock: 45, image: "" },
-                    { id: storage.generateId('product'), name: "Ultraboost 22", brand: "Adidas", price: 1499, stock: 32, image: "" }
-                ]);
-            }
-            if (!storage.getData('shoestore_clients').length) {
-                storage.saveData('shoestore_clients', [
-                    { id: storage.generateId('client'), name: "Ahmed El Amrani", email: "ahmed@example.com", phone: "0612345678", address: "Casablanca", createdAt: new Date().toISOString() }
-                ]);
-            }
-        }
-
         // Navigation
         document.querySelectorAll('.nav-item').forEach(item => {
             item.addEventListener('click', function() {

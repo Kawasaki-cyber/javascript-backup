@@ -6,10 +6,14 @@
     <title>ShoeStore | Premium Footwear Collection</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
    <link rel="stylesheet" href="assets/css/client.css">
     <script src="assets/js/storage.js"></script>
     <script src="assets/js/auth.js"></script>
     <script src="assets/js/session-manager.js"></script>
+    <!-- Leaflet JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 </head>
 <body>
     <!-- Header -->
@@ -17,7 +21,7 @@
         <div class="top-bar">
             <div class="top-bar-content">
                 <div>
-                    <a href="#"><i class="fas fa-map-marker-alt"></i> Store Locator</a>
+                    <a href="https://www.openstreetmap.org/way/276508076"><i class="fas fa-map-marker-alt"></i> Store Locator</a>
                     <a href="#"><i class="fas fa-truck"></i> Track Order</a>
                     <a href="#"><i class="fas fa-question-circle"></i> Help Center</a>
                 </div> 
@@ -69,44 +73,6 @@
                 </div>
             </div>
         </div>
-        
-        <nav class="main-nav">
-            <ul class="nav-links">
-                <li class="active"><a href="#"><i class="fas fa-home"></i> Home</a></li>
-                <li class="nav-link">
-                    <a href="#"><i class="fas fa-male"></i> Men <i class="fas fa-chevron-down"></i></a>
-                    <div class="sub-menu">
-                        <div>Running Shoes</div>
-                        <div>Casual Shoes</div>
-                        <div>Sports Shoes</div>
-                        <div>Formal Shoes</div>
-                        <div>Sneakers</div>
-                    </div>
-                </li>
-                <li class="nav-link">
-                    <a href="#"><i class="fas fa-female"></i> Women <i class="fas fa-chevron-down"></i></a>
-                    <div class="sub-menu">
-                        <div>Running Shoes</div>
-                        <div>Casual Shoes</div>
-                        <div>Heels & Pumps</div>
-                        <div>Sports Shoes</div>
-                        <div>Sneakers</div>
-                    </div>
-                </li>
-                <li class="nav-link">
-                    <a href="#"><i class="fas fa-child"></i> Kids <i class="fas fa-chevron-down"></i></a>
-                    <div class="sub-menu">
-                        <div>Running Shoes</div>
-                        <div>Casual Shoes</div>
-                        <div>School Shoes</div>
-                        <div>Sports Shoes</div>
-                    </div>
-                </li>
-                <li><a href="#"><i class="fas fa-tag"></i> Sale</a></li>
-                <li><a href="#"><i class="fas fa-fire"></i> New Arrivals</a></li>
-                <li><a href="#"><i class="fas fa-star"></i> Brands</a></li>
-            </ul>
-        </nav>
     </header>
     <section class="hero">
         <div class="hero-content">
@@ -141,7 +107,7 @@
             
             <div class="category-card" onclick="filterProducts('kids')">
                 <div class="category-image">
-                    <img src="https://images.unsplash.com/photo-1516475429286-465b8e0a5727?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" alt="Kids Shoes">
+                    <img src="kids.jpg" alt="Kids Shoes">
                 </div>
                 <div class="category-info">
                     <h3 class="category-name">Kids Collection</h3>
@@ -230,8 +196,8 @@
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer>
+<footer>
+        <div id="footer-map" style="height: 400px; width: 100%; margin-bottom: 20px; border-radius: 8px;"></div>
         <div class="footer-content">
             <div class="footer-section">
                 <h3>ShoeStore</h3>
@@ -282,6 +248,25 @@
 <script src="assets/js/user-session.js"></script>
 <script src="assets/js/client.js"></script>
 <script>
+    // Initialiser la carte
+    document.addEventListener('DOMContentLoaded', function() {
+        const location = [33.5731, -7.5898]; // Coordonnées de Casablanca, Maroc
+        const map = L.map('footer-map', { center: location, zoom: 15, scrollWheelZoom: false });
+
+        // Tiles OpenStreetMap gratuites
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/way/276508076">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        // Marker pour le bureau
+        L.marker(location).addTo(map)
+            .bindPopup('ShoeStore - Bureau Principal')
+            .openPopup();
+
+        // Force Leaflet à redimensionner correctement
+        setTimeout(() => map.invalidateSize(), 100);
+    });
+
     // User icon click handler - ALWAYS redirects to login
     document.addEventListener('DOMContentLoaded', function() {
         const loginIcon = document.getElementById('loginIcon');
@@ -331,4 +316,5 @@
     
     // Note: filterProducts, sortProducts, and checkout are now handled by client.js
 </script>
+
 </html>
